@@ -12,6 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+
+# 任务定义 __init__.py:15-16 ，包含DigitCompletion环境和ground truth生成函数
+# 定义tokenizer __init__.py:16-20 ，注册到transformers库中
 from .task import DigitCompletion, generate_ground_truth_response
 from .tokenizer import CharTokenizer
 

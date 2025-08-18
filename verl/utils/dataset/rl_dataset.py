@@ -56,8 +56,7 @@ def collate_fn(data_list: list[dict]) -> dict:
 
 
 class RLHFDataset(Dataset):
-    """
-    We assume the dataset contains a column that contains prompts and other information
+    """ We assume the dataset contains a column that contains prompts and other information
     """
 
     def __init__(self,

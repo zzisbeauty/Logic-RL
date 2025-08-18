@@ -1,3 +1,4 @@
+# 配置文件 1~10 定义了完整的PPO训练参数
 data:
   tokenizer: null 
   train_files: ~/verl/tests/e2e/arithmetic_sequence/data/train.parquet

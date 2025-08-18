@@ -22,12 +22,14 @@ from transformers import AutoModelForCausalLM, LlamaConfig, AutoTokenizer
 from tests.e2e.envs.digit_completion import CharTokenizer
 
 tokenizer = CharTokenizer(
+    # 创建专用的字符级tokenizer create_model_tokenizer.py:24-29 ，专门处理数字和特殊字符（0-9, ',', ':'）
     characters=['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', ',', ':'],
     model_max_length=2048,
     chat_template=
     "{% if messages[0]['role'] == 'system' %}{{ raise_exception('System role not supported') }}{% endif %}{% for message in messages %}{% if (message['role'] == 'user') != (loop.index0 % 2 == 0) %}{{ raise_exception('Conversation roles must alternate user/assistant/user/assistant/...') }}{% endif %}{% set role = message['role'] %}{{ message['content'] }}{% endfor %}{% if add_generation_prompt %}{{ sep_token }}{% endif %}"
 )
 
+# 生成小型的LLaMA配置模型 create_model_tokenizer.py:31-39 ，用于快速实验
 config = LlamaConfig(vocab_size=(tokenizer.vocab_size + 16 - 1) // 16 * 16,
                      hidden_size=128,
                      intermediate_size=344,
@@ -43,6 +45,7 @@ model = AutoModelForCausalLM.from_config(config, torch_dtype=torch.bfloat16)
 model_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(model_folder, exist_ok=True)
 
+# 保存模型和tokenizer到本地 create_model_tokenizer.py:46-49
 model.save_pretrained(model_folder)
 
 tokenizer_folder = model_folder

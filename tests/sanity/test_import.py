@@ -13,6 +13,12 @@
 # limitations under the License.
 
 
+# 基础功能测试， 验证环境安装是否正确的简单测试
+
+import sys, os
+
+sys.path.append('/home/Logic-RL')
+
 def test_import():
     import verl
     print(verl.__version__)
@@ -21,3 +27,8 @@ def test_import():
 def test_single_controller_import():
     import verl.single_controller
     print(verl.single_controller.__version__)
+
+
+
+test_import()
+test_single_controller_import()

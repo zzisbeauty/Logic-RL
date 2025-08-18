@@ -32,8 +32,9 @@ from tests.e2e.envs.digit_completion import CharTokenizer
 import pandas as pd
 
 
+# 自定义奖励函数 main_trainer.py:35-38 ，专门为算术序列任务设计
 def make_reward_function(tokenizer, num_examine):
-
+    
     def arithmetic_sequence_reward_function(data: DataProto):
         from tests.e2e.envs.digit_completion.task import compute_reward
         reward_tensor = torch.zeros_like(data.batch['responses'], dtype=torch.float32)
@@ -88,6 +89,7 @@ def make_reward_function(tokenizer, num_examine):
     return arithmetic_sequence_reward_function
 
 
+# 主训练脚本， 使用Hydra配置管理
 @hydra.main(config_path='config', config_name='ray_trainer', version_base=None)
 def main(config):
     ray.init(

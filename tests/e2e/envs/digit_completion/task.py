@@ -160,6 +160,7 @@ def compute_reward(prompt: str, response: str, sequence_reward=1.):
     return reward, {'ground_truth_response': ground_truth_response}
 
 
+# 奖励计算逻辑 task.py:163-177 ，实现密集奖励机制
 if __name__ == '__main__':
     task = DigitCompletion(max_number=20, max_diff=3, max_num_in_response=5)
     print(task.sample_str_prompts())

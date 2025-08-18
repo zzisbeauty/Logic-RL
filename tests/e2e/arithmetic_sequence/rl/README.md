@@ -1,5 +1,7 @@
 # Digit completion
 
+> 提供了一个完整的数字补全问题示例，展示了如何定义环境和运行实验
+
 This is an example of solving a digit completion problem. The problem is defined as below:
 
 The prompt is a sequence of numbers with fixed difference. The agent's goal is to complete the next N numbers.
@@ -32,6 +34,4 @@ python3 -m verl.trainer.ppo.ray_megatron_train_synchronous --config-path=$(pwd)/
 
 # The default relative path of model config is 'config/model_config', if you want to change it, you can rewrite it in ray_megatron.yaml or using:
 python3 -m verl.trainer.ppo.ray_megatron_train_synchronous --config-path=$(pwd)/config --config-name='ray_megatron' ++model.base_path=config/model_config
-
 ```
-
