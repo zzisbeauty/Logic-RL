@@ -13,7 +13,7 @@ data:
 actor_rollout_ref:  
   hybrid_engine: true  
   model:  
-    path: /home/Logic-RL/Qwen2.5-0.5B-Instruct  
+    path: /home/Logic-RL/googlegemma-3-270m
     external_lib: null  
     override_config: {}  
     enable_gradient_checkpointing: false  
@@ -77,7 +77,7 @@ critic:
     warmup_style: constant  
     total_training_steps: -1  
   model:  
-    path: /home/Logic-RL/Qwen2.5-0.5B-Instruct  
+    path: /home/Logic-RL/googlegemma-3-270m
     tokenizer_path: ${actor_rollout_ref.model.path}  
     override_config: {}  
     external_lib: ${actor_rollout_ref.model.external_lib}  

@@ -609,6 +609,12 @@ class RayPPOTrainer(object):
         for epoch in range(self.config.trainer.total_epochs):
             for batch_dict in self.train_dataloader:
                 print(f'epoch {epoch}, step {self.global_steps}')
+
+                # 这个数据格式是 Logic-RL 训练系统的标准输入格式，
+                # 经过了 tokenization、padding 和位置编码处理。虽然看起来与原始文本不同，但这正是深度学习模型实际处理的数据格式。
+                # 具体参考 /home/Logic-RL/tests/e2e/arithmetic_sequence/data/数字序列任务训练数据说明
+                # print(batch_dict)
+
                 metrics = {}
                 timing_raw = {}
 
@@ -618,8 +624,9 @@ class RayPPOTrainer(object):
                 gen_batch = batch.pop(batch_keys=['input_ids', 'attention_mask', 'position_ids'])
 
                 with _timer('step', timing_raw):
-                    # generate a batch
+                    # generate a batch   模型生成响应，和 env 产生交互的前提
                     with _timer('gen', timing_raw):
+                        # 调用分布式的 Actor-Rollout Worker 组来生成响应序列
                         gen_batch_output = self.actor_rollout_wg.generate_sequences(gen_batch)
 
                     batch.non_tensor_batch['uid'] = np.array([str(uuid.uuid4()) for _ in range(len(batch.batch))],

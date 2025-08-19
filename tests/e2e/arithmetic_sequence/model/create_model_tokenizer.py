@@ -13,6 +13,12 @@
 # limitations under the License.
 """
 Create a random model and tokenizer for PPO training
+
+config.json - 模型架构配置
+pytorch_model.bin 或 model.safetensors - 模型权重文件
+tokenizer.json - tokenizer 配置
+tokenizer_config.json - tokenizer 元数据
+special_tokens_map.json - 特殊 token 映射
 """
 
 import torch
@@ -21,6 +27,7 @@ from transformers import AutoModelForCausalLM, LlamaConfig, AutoTokenizer
 
 from tests.e2e.envs.digit_completion import CharTokenizer
 
+# 创建专门的字符级 tokenizer，定义了词汇表和聊天模板
 tokenizer = CharTokenizer(
     # 创建专用的字符级tokenizer create_model_tokenizer.py:24-29 ，专门处理数字和特殊字符（0-9, ',', ':'）
     characters=['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', ',', ':'],
@@ -29,7 +36,7 @@ tokenizer = CharTokenizer(
     "{% if messages[0]['role'] == 'system' %}{{ raise_exception('System role not supported') }}{% endif %}{% for message in messages %}{% if (message['role'] == 'user') != (loop.index0 % 2 == 0) %}{{ raise_exception('Conversation roles must alternate user/assistant/user/assistant/...') }}{% endif %}{% set role = message['role'] %}{{ message['content'] }}{% endfor %}{% if add_generation_prompt %}{{ sep_token }}{% endif %}"
 )
 
-# 生成小型的LLaMA配置模型 create_model_tokenizer.py:31-39 ，用于快速实验
+# 生成小型的LLaMA配置模型 create_model_tokenizer.py:31-39 ，用于快速实验 - config.json
 config = LlamaConfig(vocab_size=(tokenizer.vocab_size + 16 - 1) // 16 * 16,
                      hidden_size=128,
                      intermediate_size=344,
@@ -40,16 +47,17 @@ config = LlamaConfig(vocab_size=(tokenizer.vocab_size + 16 - 1) // 16 * 16,
                      bos_token_id=tokenizer.bos_token_id,
                      eos_token_id=tokenizer.eos_token_id)
 
-model = AutoModelForCausalLM.from_config(config, torch_dtype=torch.bfloat16)
 
+# 模型权重文件保存到本地
+model = AutoModelForCausalLM.from_config(config, torch_dtype=torch.bfloat16)
 model_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(model_folder, exist_ok=True)
-
-# 保存模型和tokenizer到本地 create_model_tokenizer.py:46-49
 model.save_pretrained(model_folder)
+
 
 tokenizer_folder = model_folder
 tokenizer.save_pretrained(tokenizer_folder)
+
 
 load_tokenizer = AutoTokenizer.from_pretrained(tokenizer_folder)
 
@@ -57,8 +65,11 @@ chat = [{'role': 'user', 'content': '1,0:2,3'}]
 
 load_tokenizer.padding_side = 'left'
 print(
-    load_tokenizer.apply_chat_template(chat,
-                                       tokenize=True,
-                                       add_generation_prompt=True,
-                                       max_length=10,
-                                       padding='max_length'))
+    load_tokenizer.apply_chat_template(
+        chat,
+        tokenize=True,
+        add_generation_prompt=True,
+        max_length=10,
+        padding='max_length'
+    )
+)

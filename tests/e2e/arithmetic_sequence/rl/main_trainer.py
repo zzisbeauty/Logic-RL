@@ -34,7 +34,7 @@ import pandas as pd
 
 # 自定义奖励函数 main_trainer.py:35-38 ，专门为算术序列任务设计
 def make_reward_function(tokenizer, num_examine):
-    
+
     def arithmetic_sequence_reward_function(data: DataProto):
         from tests.e2e.envs.digit_completion.task import compute_reward
         reward_tensor = torch.zeros_like(data.batch['responses'], dtype=torch.float32)
@@ -89,9 +89,12 @@ def make_reward_function(tokenizer, num_examine):
     return arithmetic_sequence_reward_function
 
 
+
+
 # 主训练脚本， 使用Hydra配置管理
 @hydra.main(config_path='config', config_name='ray_trainer', version_base=None)
 def main(config):
+    # 初始化  ray 环境，准备 verl 框架的运行
     ray.init(
         runtime_env={
             'env_vars': {
@@ -108,6 +111,7 @@ def main(config):
     pprint(OmegaConf.to_container(config, resolve=True))  # resolve=True will eval symbol values
 
     dp_size = config.trainer.n_gpus_per_node * config.trainer.nnodes
+
     # normalize batch_size
     # TODO: move this inside each role
     config.actor_rollout_ref.actor.ppo_mini_batch_size //= dp_size
@@ -149,13 +153,14 @@ def main(config):
 
     resource_pool_manager = ResourcePoolManager(resource_pool_spec=resource_pool_spec, mapping=mapping)
 
+    # 创建 RayPPOTrainer，实例化训练器（基于 ray 框架）
     trainer = RayPPOTrainer(config=config,
                             tokenizer=tokenizer,
                             role_worker_mapping=role_worker_mapping,
                             resource_pool_manager=resource_pool_manager,
                             reward_fn=reward_fn,
                             val_reward_fn=reward_fn)
-    trainer.init_workers()
+    trainer.init_workers() # todo 框架的事情，暂时不清楚框架中的这个 worker 有什么用
     trainer.fit()
 
 

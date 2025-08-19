@@ -59,6 +59,12 @@ class CharTokenizer(PreTrainedTokenizer):
         pad_token = AddedToken(pad_token_str, lstrip=False, rstrip=False)
         unk_token = AddedToken(unk_token_str, lstrip=False, rstrip=False)
 
+        """ 完整的词汇表包括：
+            特殊 tokens：'S' (sep), 'E' (eos), 'P' (pad), 'U' (unk)
+            数字字符：'0'-'9'
+            分隔符：',' 和 ':'
+            这是一个字符级的 vocabulary   每一个字符就是一个 token
+        """
         self._vocab_str_to_int = {
             sep_token_str: 0,
             eos_token_str: 1,

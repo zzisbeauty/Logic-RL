@@ -1,0 +1,58 @@
+从训练数据可以看出，每条数据都是一个聊天格式的消息列表，包含：
+role: 'user' - 表示这是用户输入
+content - 包含实际的算术序列提示，格式为 "起始数1,起始数2:最大数,需要预测的数字数量"
+
+
+
+在数据处理过程中，verl/utils/dataset/rl_dataset.py:128-136 会将聊天格式转换为实际的提示文本：
+prompt_with_chat_template = chat[0]['content']
+
+
+
+
+具体的 prompt 示例；基于你的数据，让我解释一个具体示例：
+原始数据："[{'content': '8,3:9,4', 'role': 'user'}]"
+处理后的 prompt："8,3:9,4"
+
+含义解析：
+8,3 - 等差数列的前两项（差值为 3-8 = -5）
+9 - 最大数字限制
+4 - 需要预测的数字数量
+期望的模型输出：根据 tests/e2e/envs/digit_completion/task.py:87 的逻辑，模型应该生成接下来4个数字的序列。
+
+Token 长度计算
+由于使用字符级 tokenizer tests/e2e/arithmetic_sequence/model/create_model_tokenizer.py:24-26，每个字符都是一个 token：
+
+"8,3:9,4" = 7 个字符 = 7 个 tokens
+加上可能的特殊 tokens（如分隔符），总长度远小于 16 的限制
+
+
+
+
+
+
+tokenizer prompt 的结果示例 - 不用关注太多这个数字序列任务的系列，就是知道 batch data 是基于 train data 得到的：
+
+你看到的这个 batch 数据是经过 verl/utils/dataset/rl_dataset.py:131-142 处理后的结果：
+
+input_ids 分析
+tensor([[ 2,  2,  2,  2,  2,  2,  2,  2,  2,  8, 14, 11, 15, 13, 14, 11]])  
+前9个 2：这些是 pad_token_id，用于左填充
+后7个数字 [8, 14, 11, 15, 13, 14, 11]：这是实际的 prompt 内容
+attention_mask 分析
+tensor([[0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1]])  
+前9个 0：对应填充部分，不参与注意力计算
+后7个 1：对应实际内容，参与注意力计算
+position_ids 分析
+tensor([[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6]])  
+这是通过 verl/utils/model.py:177-178 中的 compute_position_id_with_mask 函数计算的位置编码。
+
+Token ID 到字符的映射
+根据 tests/e2e/envs/digit_completion/tokenizer.py:62-70 中的词汇表映射：
+
+8 → '4' (ID 8 = 4 + 4)
+14 → ':' (ID 14 = 10 + 4)
+11 → '7' (ID 11 = 7 + 4)
+15 → ',' (ID 15 = 11 + 4)
+13 → '9' (ID 13 = 9 + 4)
+所以实际的 prompt 内容是："4:7,9,7"

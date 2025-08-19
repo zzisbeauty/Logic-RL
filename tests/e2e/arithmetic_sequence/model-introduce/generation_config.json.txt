@@ -1,0 +1,6 @@
+{
+  "_from_model_config": true, // 表示这些生成配置是从模型的主配置文件（config.json）中继承而来的
+  "eos_token_id": 1, // 定义了结束标记（End of Sequence）的 token ID
+  "pad_token_id": 2,
+  "transformers_version": "4.45.2"
+}
